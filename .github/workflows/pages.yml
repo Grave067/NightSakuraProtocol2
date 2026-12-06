@@ -23,6 +23,40 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p web site
+          gh release download v1.60 --pattern "NightSakuraProtocol2_Web_1.60_inputfix2.zip" --dir web --clobber
+          unzip -q web/NightSakuraProtocol2_Web_1.60_inputfix2.zip -d site
+          test -f site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
+name: Deploy web build
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download web bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p web site
           gh release download v1.60 --pattern "NightSakuraProtocol2_Web_1.60.zip" --dir web --clobber
           unzip -q web/NightSakuraProtocol2_Web_1.60.zip -d site
           test -f site/index.html
